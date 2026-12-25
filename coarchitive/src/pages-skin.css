@@ -615,3 +615,58 @@
     min-height: 180px;
   }
 }
+
+/* ------------------------------------------------------------ section note
+   Editable related message shown when an admin hides a people/career section. */
+.section-note {
+  width: min(100%, var(--maxw));
+  margin: 0 auto;
+  padding: clamp(28px, 5vw, 64px) var(--gut);
+}
+.section-note-center {
+  text-align: center;
+}
+.section-note-center .section-note-inner {
+  max-width: 56ch;
+  margin: 0 auto;
+}
+.section-note-left .section-note-inner {
+  max-width: 50ch;
+}
+.section-note .eyebrow {
+  color: var(--green);
+}
+.section-note-title {
+  margin: 12px 0 0;
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: clamp(1.5rem, 3vw, 2.35rem);
+  line-height: 1.1;
+  text-wrap: balance;
+}
+.section-note-title em {
+  font-style: italic;
+  color: var(--green);
+}
+.section-note-body {
+  margin: 14px 0 0;
+  font-size: 1rem;
+  line-height: 1.7;
+  color: var(--ink-2);
+}
+.section-note-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 22px;
+  font-family: var(--mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--green);
+  text-decoration: none;
+  transition: gap 0.25s var(--ease);
+}
+.section-note-link:hover {
+  gap: 13px;
+}

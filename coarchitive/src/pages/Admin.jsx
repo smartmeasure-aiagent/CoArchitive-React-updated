@@ -92,10 +92,38 @@ export default function Admin() {
 
           <div className="coa-admin-settings">
             <h2>Site settings</h2>
+
+            <h3 className="coa-settings-sub">Hide whole sections</h3>
             <p className="coa-admin-note">
-              Hide the portrait photos of the people shown on the About page. Names,
-              roles and profiles stay — a monogram shows in place of each photo. Changes
-              save instantly for every visitor.
+              Hide a section wherever it appears (home &amp; about pages). A hidden
+              section is replaced by a short related message you can edit in place.
+            </p>
+            <AdminToggle
+              k="section.directors.hide"
+              label="Hide Directors section"
+              hint="Home & About"
+              getValue={getValue}
+              setValue={setValue}
+            />
+            <AdminToggle
+              k="section.team.hide"
+              label="Hide Our Team section"
+              hint="Home & About"
+              getValue={getValue}
+              setValue={setValue}
+            />
+            <AdminToggle
+              k="section.career.hide"
+              label="Hide Career section"
+              hint="Home — ‘Your place could be here’"
+              getValue={getValue}
+              setValue={setValue}
+            />
+
+            <h3 className="coa-settings-sub">Hide photos only</h3>
+            <p className="coa-admin-note">
+              Keep the sections, but replace people’s portraits with an initials
+              monogram. Names, roles and profiles stay.
             </p>
             <AdminToggle
               k="about.directors.hidePhotos"

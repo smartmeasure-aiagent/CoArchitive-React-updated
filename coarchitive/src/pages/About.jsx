@@ -1,10 +1,9 @@
 import React from "react";
 import { ArrowRight } from "lucide-react";
 import { Link } from "../router.jsx";
-import { PageHero, SectionHead, Stats, Principles, HoverList, AboutStory } from "../components/UI.jsx";
+import { PageHero, SectionHead, Stats, Principles, HoverList, AboutStory, SectionNote, useSectionFlags } from "../components/UI.jsx";
 import { Reveal } from "../components/Motion.jsx";
 import { T, EBg } from "../content/Editable.jsx";
-import { useContent } from "../content/ContentContext.jsx";
 import { STATS, VALUES, SECTORS, DIRECTORS, TEAM, ABOUT_STORY } from "../data.js";
 
 // People and About are one page: the story first, then who carries it.
@@ -104,9 +103,8 @@ const LOGO_MEANING = [
 ];
 
 export default function About() {
-  const { getValue } = useContent();
-  const hideDirectorPhotos = getValue("about.directors.hidePhotos", "0") === "1";
-  const hideTeamPhotos = getValue("about.team.hidePhotos", "0") === "1";
+  const { hideDirectors, hideTeam, hideDirectorPhotos, hideTeamPhotos } = useSectionFlags();
+  const hidePeopleHead = hideDirectors && hideTeam;
 
   return (
     <>
@@ -122,38 +120,66 @@ export default function About() {
       <AboutStory ek="about.story" story={ABOUT_STORY} />
 
       <section className="sec">
-        <SectionHead ek="about.people.head" kicker="Directors & team" title="Different expertise. *Shared purpose.*" />
-        <PeopleGroup
-          ek="about.directors"
-          index="01"
-          label="Directors"
-          blurb="Setting the direction of the practice and leading every engagement."
-          people={DIRECTORS}
-          hidePhotos={hideDirectorPhotos}
-        />
-        <PeopleGroup
-          ek="about.team"
-          index="02"
-          label="Our team"
-          blurb="Expert members who carry the work from first brief to delivery."
-          people={TEAM}
-          hidePhotos={hideTeamPhotos}
-        >
-          <Link to="careers" className="person-join">
-            <T as="span" k="about.join.eyebrow" markup={false} className="eyebrow">
-              Careers
-            </T>
-            <T as="strong" k="about.join.title" markup={false}>
-              Your place could be here.
-            </T>
-            <em>
-              <T as="span" k="about.join.link" markup={false}>
-                See open roles
-              </T>{" "}
-              <ArrowRight size={15} />
-            </em>
-          </Link>
-        </PeopleGroup>
+        {!hidePeopleHead && (
+          <SectionHead ek="about.people.head" kicker="Directors & team" title="Different expertise. *Shared purpose.*" />
+        )}
+
+        {hideDirectors ? (
+          <SectionNote
+            ek="about.directors.note"
+            align="left"
+            eyebrow="Leadership"
+            title="Guided by experienced *directors.*"
+            body="Our directors lead every engagement, bringing together urban planning, architecture and environmental engineering."
+            linkLabel="Start a conversation"
+            to="contact"
+          />
+        ) : (
+          <PeopleGroup
+            ek="about.directors"
+            index="01"
+            label="Directors"
+            blurb="Setting the direction of the practice and leading every engagement."
+            people={DIRECTORS}
+            hidePhotos={hideDirectorPhotos}
+          />
+        )}
+
+        {hideTeam ? (
+          <SectionNote
+            ek="about.team.note"
+            align="left"
+            eyebrow="Our team"
+            title="A *multidisciplinary* team."
+            body="Expert members across architecture, planning, GIS and engineering carry each project from first brief to delivery."
+            linkLabel="See open roles"
+            to="careers"
+          />
+        ) : (
+          <PeopleGroup
+            ek="about.team"
+            index="02"
+            label="Our team"
+            blurb="Expert members who carry the work from first brief to delivery."
+            people={TEAM}
+            hidePhotos={hideTeamPhotos}
+          >
+            <Link to="careers" className="person-join">
+              <T as="span" k="about.join.eyebrow" markup={false} className="eyebrow">
+                Careers
+              </T>
+              <T as="strong" k="about.join.title" markup={false}>
+                Your place could be here.
+              </T>
+              <em>
+                <T as="span" k="about.join.link" markup={false}>
+                  See open roles
+                </T>{" "}
+                <ArrowRight size={15} />
+              </em>
+            </Link>
+          </PeopleGroup>
+        )}
       </section>
 
       <section className="sec grey">

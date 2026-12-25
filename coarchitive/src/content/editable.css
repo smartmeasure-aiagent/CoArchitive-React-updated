@@ -321,6 +321,16 @@
   font-size: 16px;
   color: var(--coa-accent);
 }
+.coa-settings-sub {
+  margin: 22px 0 4px;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #6a746d;
+}
+.coa-settings-sub:first-of-type {
+  margin-top: 14px;
+}
 /* Scoped under .coa-admin-card so these beat the generic
    `.coa-admin-card label` form-label styling (which is uppercase,
    letter-spaced and display:block). */

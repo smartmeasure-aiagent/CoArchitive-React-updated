@@ -7,6 +7,7 @@ import Logo from "../components/Logo.jsx";
 import { IdeaIcon, MarkDiagram } from "../components/Marks.jsx";
 import { T, EImg } from "../content/Editable.jsx";
 import { useContent } from "../content/ContentContext.jsx";
+import { SectionNote, useSectionFlags } from "../components/UI.jsx";
 import {
   ABOUT_STORY,
   ARCH_IDEAS,
@@ -441,48 +442,76 @@ const fallback = (src) => (e) => {
 };
 
 function People() {
-  const { getValue } = useContent();
-  const hideDirectors = getValue("about.directors.hidePhotos", "0") === "1";
-  const hideTeam = getValue("about.team.hidePhotos", "0") === "1";
+  const { hideDirectors, hideTeam, hideDirectorPhotos, hideTeamPhotos } = useSectionFlags();
+  const hideHead = hideDirectors && hideTeam;
 
   return (
     <section className="section h-people" id="people">
       <span className="ghost">People</span>
       <div className="wrap">
-        <Head ek="home.people" eyebrow="People" lines={["Different expertise,"]} accent="shared purpose." />
-        <div className="h-people-grid">
-          {DIRECTORS.map((p, i) => (
-            <Person key={p.name} p={p} ek={`home.director.${i}`} hide={hideDirectors} />
-          ))}
-        </div>
+        {!hideHead && (
+          <Head ek="home.people" eyebrow="People" lines={["Different expertise,"]} accent="shared purpose." />
+        )}
 
-        <T as="h3" k="home.people.sub" markup={false} className="d3 h-sub">
-          Expert members
-        </T>
-        <div className="h-members">
-          {TEAM.map((m, i) => (
-            <Reveal className="h-member" key={m.name}>
-              {hideTeam ? (
-                <span className="h-member-mono" role="img" aria-label={m.name}>
-                  {initialsOf(m.name)}
-                </span>
-              ) : (
-                <EImg k={`home.member.${i}.photo`} src={m.photo} alt="" loading="lazy" decoding="async" onError={fallback(m.fallback)} />
-              )}
-              <div>
-                <T as="b" k={`home.member.${i}.name`} markup={false}>
-                  {m.name}
-                </T>
-                <span className="mono">
-                  <T as="span" k={`home.member.${i}.role`} markup={false}>
-                    {m.role}
-                  </T>{" "}
-                  · profile to be added
-                </span>
-              </div>
-            </Reveal>
-          ))}
-        </div>
+        {hideDirectors ? (
+          <SectionNote
+            ek="home.directors.note"
+            align="left"
+            eyebrow="Leadership"
+            title="Guided by experienced *directors.*"
+            body="Our directors lead every engagement, bringing together urban planning, architecture and environmental engineering."
+            linkLabel="Start a conversation"
+            to="contact"
+          />
+        ) : (
+          <div className="h-people-grid">
+            {DIRECTORS.map((p, i) => (
+              <Person key={p.name} p={p} ek={`home.director.${i}`} hide={hideDirectorPhotos} />
+            ))}
+          </div>
+        )}
+
+        {hideTeam ? (
+          <SectionNote
+            ek="home.team.note"
+            align="left"
+            eyebrow="Our team"
+            title="A *multidisciplinary* team."
+            body="Expert members across architecture, planning, GIS and engineering carry each project from first brief to delivery."
+            linkLabel="See open roles"
+            to="careers"
+          />
+        ) : (
+          <>
+            <T as="h3" k="home.people.sub" markup={false} className="d3 h-sub">
+              Expert members
+            </T>
+            <div className="h-members">
+              {TEAM.map((m, i) => (
+                <Reveal className="h-member" key={m.name}>
+                  {hideTeamPhotos ? (
+                    <span className="h-member-mono" role="img" aria-label={m.name}>
+                      {initialsOf(m.name)}
+                    </span>
+                  ) : (
+                    <EImg k={`home.member.${i}.photo`} src={m.photo} alt="" loading="lazy" decoding="async" onError={fallback(m.fallback)} />
+                  )}
+                  <div>
+                    <T as="b" k={`home.member.${i}.name`} markup={false}>
+                      {m.name}
+                    </T>
+                    <span className="mono">
+                      <T as="span" k={`home.member.${i}.role`} markup={false}>
+                        {m.role}
+                      </T>{" "}
+                      · profile to be added
+                    </span>
+                  </div>
+                </Reveal>
+              ))}
+            </div>
+          </>
+        )}
       </div>
     </section>
   );
@@ -543,9 +572,8 @@ const MOSAIC = [
 function Careers() {
   const [copied, setCopied] = useState(false);
   const { getValue } = useContent();
+  const { hideCareer, hideDirectorPhotos, hideTeamPhotos } = useSectionFlags();
   const email = getValue("contact.email", CONTACT.email);
-  const hideDirectors = getValue("about.directors.hidePhotos", "0") === "1";
-  const hideTeam = getValue("about.team.hidePhotos", "0") === "1";
   const copy = () => {
     navigator.clipboard?.writeText(email).then(
       () => {
@@ -556,6 +584,25 @@ function Careers() {
     );
   };
 
+  // Section hidden by an admin: show an editable related message instead.
+  if (hideCareer) {
+    return (
+      <section className="section tint h-careers" id="careers">
+        <span className="ghost">Careers</span>
+        <div className="wrap">
+          <SectionNote
+            ek="home.career.note"
+            eyebrow="Career"
+            title="We're always glad to *hear from good people.*"
+            body="A young, multidisciplinary practice working across architecture, planning, environment and GIS. If that's you, get in touch."
+            linkLabel="See open roles"
+            to="careers"
+          />
+        </div>
+      </section>
+    );
+  }
+
   return (
     <section className="section tint h-careers" id="careers">
       <span className="ghost">Careers</span>
@@ -563,7 +610,8 @@ function Careers() {
         <Reveal className="h-mosaic" variant="scale">
           {MOSAIC.map((m, i) => {
             const hidden =
-              (m.group === "directors" && hideDirectors) || (m.group === "team" && hideTeam);
+              (m.group === "directors" && hideDirectorPhotos) ||
+              (m.group === "team" && hideTeamPhotos);
             const tone = hidden ? m.hideTone : m.tone;
             return (
               <div key={i} className={`h-tile ${tone || ""}`}>

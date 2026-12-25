@@ -540,3 +540,53 @@ export function Filters({ options, value, onChange, count }) {
     </div>
   );
 }
+
+// ---------- admin section visibility ----------
+
+// Reads the three admin "hide section" switches (stored in the content store as
+// "1"/"0"). Used by the home & about pages to swap a people/career section for
+// an editable related message. Keys are shared across pages so one switch hides
+// the section wherever it appears.
+export function useSectionFlags() {
+  const { getValue } = useContent();
+  const hidden = (k) => getValue(k, "0") === "1";
+  return {
+    hideDirectors: hidden("section.directors.hide"),
+    hideTeam: hidden("section.team.hide"),
+    hideCareer: hidden("section.career.hide"),
+    // the older photo-only switches
+    hideDirectorPhotos: hidden("about.directors.hidePhotos"),
+    hideTeamPhotos: hidden("about.team.hidePhotos"),
+  };
+}
+
+// Editable replacement shown in place of a hidden section. Admins can rewrite
+// the eyebrow, title, body and link label inline; `to` is the route the link
+// points at. Renders nothing extra when no link is given.
+export function SectionNote({ ek, eyebrow, title, body, linkLabel, to, align = "center" }) {
+  return (
+    <Reveal className={`section-note section-note-${align}`}>
+      <div className="section-note-inner">
+        {eyebrow && (
+          <T as="span" k={key(ek, "eyebrow")} markup={false} className="eyebrow">
+            {eyebrow}
+          </T>
+        )}
+        <T as="h3" k={key(ek, "title")} className="section-note-title">
+          {title}
+        </T>
+        <T as="p" k={key(ek, "body")} markup={false} multiline className="section-note-body">
+          {body}
+        </T>
+        {linkLabel && to && (
+          <Link to={to} className="section-note-link">
+            <T as="span" k={key(ek, "link")} markup={false}>
+              {linkLabel}
+            </T>
+            <ArrowRight size={15} />
+          </Link>
+        )}
+      </div>
+    </Reveal>
+  );
+}
